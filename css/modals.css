@@ -1,0 +1,1178 @@
+/* ==========================================================================
+   THE LAST CLUE: Murder at Midnight
+   Modals, Puzzles, Suspects, Detective Notebook & Final Accusation Board
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 6, 13, 0.8);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-box {
+  position: relative;
+  width: min(760px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(13, 20, 38, 0.97) 0%, rgba(8, 12, 24, 0.99) 100%);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-deep), 0 0 40px rgba(212, 175, 55, 0.12);
+  overflow: hidden;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay.open .modal-box {
+  transform: translateY(0) scale(1);
+}
+
+.modal-box.wide {
+  width: min(940px, 96vw);
+}
+
+.modal-box.compact {
+  width: min(560px, 94vw);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(13, 20, 38, 0.4));
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.modal-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-main);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.05em;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: var(--text-ivory);
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.modal-close:hover {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-bright);
+}
+
+.modal-body {
+  padding: 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+  background: rgba(5, 9, 18, 0.6);
+  flex-wrap: wrap;
+}
+
+/* ---------------- Clue Inspect Modal ---------------- */
+.inspect-layout {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.inspect-art {
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle, rgba(35, 49, 82, 0.8), rgba(8, 12, 24, 0.96));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
+}
+
+.inspect-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.inspect-desc {
+  font-size: 0.96rem;
+  color: #e6dfd1;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.inspect-note {
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold-main);
+  background: rgba(212, 175, 55, 0.08);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+}
+
+/* ---------------- Puzzle Components ---------------- */
+.puzzle-prompt {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.68;
+  color: #efe7d8;
+  padding: 16px 18px;
+  background: rgba(18, 27, 48, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.puzzle-clue-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.clue-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 14, 28, 0.8);
+  border: 1px solid rgba(111, 124, 150, 0.25);
+  font-size: 0.88rem;
+  color: #d6deed;
+}
+
+.clue-line::before {
+  content: '◆';
+  color: var(--gold-main);
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+.puzzle-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.puzzle-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px 16px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  background: rgba(5, 9, 18, 0.92);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  color: var(--gold-bright);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.puzzle-input:focus {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+}
+
+/* Multiple Choice Options */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.choice-btn {
+  padding: 12px 16px;
+  text-align: left;
+  background: rgba(16, 24, 44, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--text-ivory);
+  transition: all var(--transition-fast);
+}
+
+.choice-btn:hover {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.choice-btn.selected {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.24);
+  color: var(--gold-bright);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.28);
+}
+
+/* Number Dial Lock */
+.dial-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.dial-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dial-unit label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dial-ctrl {
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #060a14;
+  border: 1px solid var(--gold-main);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 14px rgba(212, 175, 55, 0.15);
+}
+
+.dial-arrow {
+  width: 100%;
+  height: 28px;
+  color: var(--gold-main);
+  font-size: 0.85rem;
+  background: rgba(212, 175, 55, 0.08);
+  transition: background 0.15s ease;
+}
+
+.dial-arrow:hover {
+  background: rgba(212, 175, 55, 0.25);
+  color: var(--gold-bright);
+}
+
+.dial-num {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  padding: 6px 0;
+}
+
+/* Matching / Logic Select Rows */
+.logic-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.logic-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(15, 22, 40, 0.84);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: var(--radius-sm);
+}
+
+.logic-row label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-ivory);
+}
+
+.logic-select {
+  width: 100%;
+  padding: 9px 12px;
+  background: #070c18;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  color: var(--gold-bright);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+/* Bookshelf Spine Tiles */
+.spine-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.book-spine {
+  width: 78px;
+  padding: 12px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: linear-gradient(180deg, #2a1d19, #150e0c);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--gold-bright);
+}
+
+.book-spine .initial {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff2c2;
+  margin-bottom: 4px;
+}
+
+/* Hint Box & Feedback */
+.puzzle-feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.puzzle-feedback.error {
+  background: rgba(194, 54, 74, 0.16);
+  border: 1px solid var(--accent-crimson);
+  color: #ffb3be;
+}
+
+.puzzle-feedback.success {
+  background: rgba(56, 178, 136, 0.16);
+  border: 1px solid var(--accent-emerald);
+  color: #9ff0d0;
+}
+
+.hint-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(230, 157, 59, 0.1);
+  border: 1px dashed rgba(230, 157, 59, 0.55);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: #f6d59f;
+}
+
+.hint-box .hint-item {
+  margin-bottom: 5px;
+}
+
+.hint-box .hint-item:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------- Tabs (Notebook & Suspects) ---------------- */
+.tabs-bar {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  padding: 0 22px;
+  background: rgba(6, 10, 20, 0.65);
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 12px 16px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.tab-btn:hover {
+  color: var(--gold-bright);
+}
+
+.tab-btn.active {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-main);
+}
+
+/* ---------------- Notebook Grid ---------------- */
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.evidence-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(17, 26, 46, 0.8);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: var(--radius-md);
+}
+
+.evidence-card.locked {
+  opacity: 0.48;
+  border-style: dashed;
+}
+
+.evidence-card-icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: rgba(7, 11, 22, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+}
+
+.evidence-card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.evidence-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--gold-bright);
+  margin-bottom: 3px;
+}
+
+.evidence-card .ev-room {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-main);
+  margin-bottom: 4px;
+}
+
+.evidence-card p {
+  font-size: 0.78rem;
+  color: #cdd5e3;
+  line-height: 1.45;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 14px;
+  background: #080d1a;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  color: var(--text-ivory);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  gap: 14px;
+  padding: 11px 14px;
+  background: rgba(16, 24, 44, 0.78);
+  border-left: 3px solid var(--gold-main);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.timeline-time {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* ---------------- Suspects Dossier & Interrogation ---------------- */
+.suspects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.suspect-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px;
+  background: rgba(16, 24, 44, 0.84);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+
+.suspect-card:hover {
+  border-color: var(--gold-bright);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 20px rgba(212, 175, 55, 0.18);
+}
+
+.suspect-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold-main);
+  margin-bottom: 10px;
+  background: #0a1020;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.suspect-avatar svg,
+.suspect-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.suspect-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--gold-bright);
+}
+
+.suspect-role {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold-main);
+  margin-bottom: 6px;
+}
+
+.suspect-trait {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.interrogation-view {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 20px;
+}
+
+.interrogation-side {
+  text-align: center;
+}
+
+.interrogation-side .suspect-avatar {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 12px;
+}
+
+.dialogue-box {
+  min-height: 112px;
+  padding: 16px 18px;
+  background: rgba(8, 12, 24, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-left: 4px solid var(--gold-main);
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #f3ece0;
+  margin-bottom: 14px;
+}
+
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topic-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  text-align: left;
+  background: rgba(18, 27, 48, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-sm);
+  color: var(--text-ivory);
+  font-size: 0.86rem;
+  transition: all var(--transition-fast);
+}
+
+.topic-btn:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.16);
+}
+
+.topic-btn.asked {
+  border-color: rgba(56, 178, 136, 0.45);
+  color: #b7ebd6;
+}
+
+.topic-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ---------------- Final Investigation / Accusation Board ---------------- */
+.accusation-section {
+  margin-bottom: 20px;
+}
+
+.accusation-section h4 {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 10px;
+}
+
+.accuse-suspects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.accuse-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  background: rgba(16, 24, 44, 0.86);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+.accuse-card:hover {
+  border-color: var(--gold-main);
+}
+
+.accuse-card.selected {
+  border-color: var(--accent-crimson);
+  background: rgba(194, 54, 74, 0.2);
+  box-shadow: 0 0 20px rgba(194, 54, 74, 0.35);
+}
+
+.accuse-card .suspect-avatar {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+}
+
+.accuse-card span {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--text-ivory);
+}
+
+/* ---------------- Info / About / Instructions Lists ---------------- */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.info-card {
+  padding: 14px;
+  background: rgba(16, 24, 44, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: var(--radius-md);
+}
+
+.info-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: var(--gold-bright);
+  margin-bottom: 5px;
+}
+
+.info-card p {
+  font-size: 0.84rem;
+  color: #ccd4e2;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .inspect-layout,
+  .interrogation-view {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .logic-row {
+    grid-template-columns: 1fr;
+  }
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* ---------------- New Infinite-Mode Puzzle Components ---------------- */
+.statement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.statement-card {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  background: rgba(16, 24, 44, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md);
+  color: var(--text-ivory);
+  transition: all var(--transition-fast);
+}
+
+.statement-card:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.statement-card.selected {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.22);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.26);
+}
+
+.statement-card .st-name {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+}
+
+.statement-card .st-text {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #e9e2d2;
+}
+
+/* Hidden Object Tray */
+.search-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.tray-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(14, 21, 38, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  color: var(--text-ivory);
+  font-size: 0.78rem;
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+
+.tray-item:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+.tray-item.selected {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.24);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+}
+
+.tray-icon {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tray-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Timeline Sorter */
+.timeline-sort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.timeline-sort-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 22, 40, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.tl-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid var(--gold-main);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tl-text {
+  font-size: 0.9rem;
+  color: #e9e2d2;
+}
+
+.tl-time-tag {
+  color: #8af2ca;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.tl-btns {
+  display: flex;
+  gap: 5px;
+}
+
+.tl-move {
+  width: 30px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(8, 12, 24, 0.8);
+  color: var(--gold-bright);
+  font-size: 0.72rem;
+}
+
+.tl-move:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Memory Flash Challenge */
+.memory-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.memory-preview {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 10, 20, 0.86);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  min-height: 92px;
+}
+
+.memory-slot {
+  width: 78px;
+  height: 78px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-size: 0.7rem;
+  color: var(--gold-bright);
+}
+
+.memory-slot.empty {
+  border: 1px dashed rgba(212, 175, 55, 0.45);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--text-dim);
+}
+
+.memory-slot.filled {
+  border: 1px solid var(--gold-main);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.memory-slot svg {
+  width: 44px;
+  height: 44px;
+}
+
+.memory-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.memory-controls .btn-outline {
+  padding: 8px 14px;
+  font-size: 0.76rem;
+}
+
+.memory-status {
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.memory-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 24, 44, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  font-size: 0.74rem;
+  color: var(--text-ivory);
+  transition: all var(--transition-fast);
+}
+
+.memory-btn:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.18);
+}
+
+/* Case Complete Culprit Spotlight */
+.end-culprit-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 14px 18px;
+  margin: 0 auto 18px;
+  max-width: 560px;
+  background: rgba(16, 24, 44, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  border-radius: var(--radius-md);
+}
+
+.end-culprit-box .suspect-avatar {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.end-culprit-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--gold-main);
+}
+
+.end-culprit-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--gold-bright);
+  margin: 2px 0;
+}
+
+.end-new-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(56, 178, 136, 0.16);
+  border: 1px solid var(--accent-emerald);
+  color: #9ff0d0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Archive & Achievements Modal */
+.archive-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(16, 24, 44, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+
+.history-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.ach-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background: rgba(16, 24, 44, 0.85);
+  border: 1px solid var(--accent-emerald);
+  border-radius: var(--radius-md);
+}
+
+.ach-card.locked {
+  opacity: 0.45;
+  border-color: rgba(111, 124, 150, 0.35);
+  border-style: dashed;
+}
+
+.ach-icon {
+  font-size: 1.65rem;
+  width: 40px;
+  text-align: center;
+}
+
+.ach-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--gold-bright);
+}
+
+.ach-card p {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Difficulty pill inside HUD */
+.diff-pill {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-left: 6px;
+}
+
+/* Case intro banner on menu */
+.career-strip {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+}

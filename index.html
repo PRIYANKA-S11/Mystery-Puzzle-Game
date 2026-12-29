@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LAST CLUE — Infinite Mystery Detective Game</title>
+  <meta name="description" content="Solve unlimited mystery cases with unique stories, suspects, clues, puzzles, and progressive difficulty." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/scenes.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+  <!-- Global Atmospheric Effects -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <div id="lightning-flash" class="lightning-flash" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       SCREEN 1: MAIN MENU
+       ===================================================================== -->
+  <section id="menu-screen" class="screen active" aria-label="Main Menu">
+    <div class="menu-backdrop"></div>
+    <div class="menu-vignette"></div>
+
+    <div class="menu-audio-bar">
+      <button type="button" class="btn-icon js-toggle-music" aria-label="Toggle Background Music">♫ <span class="btn-txt">Music On</span></button>
+      <button type="button" class="btn-icon js-toggle-sfx" aria-label="Toggle Sound Effects">🔊 <span class="btn-txt">SFX On</span></button>
+    </div>
+
+    <div class="menu-card">
+      <div class="menu-crest">Infinite Case Files • No Final Level</div>
+      <h1 class="menu-title">THE LAST CLUE</h1>
+      <p class="menu-subtitle">Mystery Detective Game</p>
+      <div class="menu-divider"></div>
+      <p class="menu-tagline">
+        Every solved mystery unlocks a brand-new case. Find clues, question suspects, crack puzzles, and catch the real culprit. Case 001, Case 002, Case 003… the cases never end!
+      </p>
+
+      <div class="menu-buttons">
+        <button type="button" id="btn-start" class="btn-gold">Start Case 001</button>
+        <button type="button" id="btn-continue" class="btn-outline" disabled>Continue Saved Case</button>
+        <button type="button" id="btn-archive" class="btn-outline">Case History &amp; Badges</button>
+        <div class="menu-btn-row">
+          <button type="button" id="btn-instructions" class="btn-outline">How to Play</button>
+          <button type="button" id="btn-about" class="btn-outline">About</button>
+        </div>
+      </div>
+
+      <div id="save-preview" class="save-preview hidden"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SCREEN 2: GAMEPLAY STAGE
+       ===================================================================== -->
+  <section id="game-screen" class="screen" aria-label="Detective Game Stage">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <button type="button" id="btn-home" class="btn-icon" title="Main Menu">← <span class="btn-txt">Menu</span></button>
+        <div class="hud-room-meta">
+          <span class="hud-level" id="hud-level">Case 001 • Very Easy</span>
+          <span class="hud-room-name" id="hud-room-name">Grand Foyer</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="hud-pill"><span class="pill-label">Score</span> <span class="pill-val" id="hud-score">0</span></div>
+        <div class="hud-pill"><span class="pill-label">Clues</span> <span class="pill-val" id="hud-clues">0/4</span></div>
+        <div class="hud-pill"><span class="pill-label">Puzzles</span> <span class="pill-val" id="hud-puzzles">0/3</span></div>
+        <div class="hud-pill"><span class="pill-label">Solved</span> <span class="pill-val" id="hud-solved-cases">0</span></div>
+        <div class="hud-pill"><span class="pill-label">Time</span> <span class="pill-val" id="hud-timer">00:00</span></div>
+        <div class="hud-pill" title="Chances left for the final answer">
+          <span class="pill-label">Seals</span>
+          <span class="seals-row" id="hud-seals"></span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" id="btn-inspect-mode" class="btn-icon" title="Highlight Clues & Locks (H)">🔎 <span class="btn-txt">Lens</span></button>
+        <button type="button" id="btn-open-notebook" class="btn-icon" title="Case Notebook (N)">📓 <span class="btn-txt">Notes</span></button>
+        <button type="button" id="btn-open-suspects" class="btn-icon" title="Talk to Suspects (S)">👤 <span class="btn-txt">Suspects</span></button>
+        <button type="button" id="btn-open-archive-hud" class="btn-icon" title="Case History & Badges">🏅 <span class="btn-txt">Cases</span></button>
+        <button type="button" class="btn-icon js-toggle-music" title="Toggle Music">♫</button>
+        <button type="button" class="btn-icon js-toggle-sfx" title="Toggle SFX">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main 2D Room Viewport -->
+    <main class="stage-wrapper">
+      <div class="room-stage" id="room-stage">
+        <img id="room-bg" class="room-bg" src="assets/images/foyer.jpg" alt="Room Scene" />
+        <div class="room-vignette"></div>
+
+        <div class="room-banner">
+          <div class="objective-chip" id="room-objective">
+            <strong>Room 1:</strong> Find the clues and solve the lock here.
+          </div>
+          <div class="room-progress-badges">
+            <span class="progress-chip" id="room-clue-chip">Clues 0/2</span>
+            <span class="progress-chip" id="room-puzzle-chip">Puzzles 0/1</span>
+          </div>
+        </div>
+
+        <div class="hotspots-layer" id="hotspots-layer"></div>
+
+        <button type="button" id="btn-room-prev" class="room-nav-btn prev" aria-label="Previous Room">‹</button>
+        <button type="button" id="btn-room-next" class="room-nav-btn next" aria-label="Next Room">›</button>
+      </div>
+    </main>
+
+    <!-- Bottom Dock: Room Progression & Inventory -->
+    <footer class="hud-bottom">
+      <nav class="rooms-strip" id="rooms-strip" aria-label="Case Rooms"></nav>
+      <div class="inventory-bar" id="inventory-bar" aria-label="Clue Inventory"></div>
+      <div class="dock-cta">
+        <button type="button" id="btn-open-accuse" class="btn-crimson btn-accuse">⚖ Solve Case</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       SCREEN 3: CASE COMPLETED / GAME OVER
+       ===================================================================== -->
+  <section id="end-screen" class="screen end-screen" aria-label="Case Result">
+    <div class="end-card" id="end-card">
+      <div class="end-badge" id="end-badge">Mystery Solved Successfully</div>
+      <h2 class="end-title" id="end-title">Case 001 Solved!</h2>
+      <div id="end-culprit-area"></div>
+      <p class="end-story" id="end-story"></p>
+      <div id="end-new-badges" class="end-new-badges"></div>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="end-actions">
+        <button type="button" id="btn-end-next" class="btn-gold">Next Mystery Case →</button>
+        <button type="button" id="btn-end-retry" class="btn-crimson hidden">Try Accusation Again</button>
+        <button type="button" id="btn-end-replay" class="btn-outline">Replay Case</button>
+        <button type="button" id="btn-end-archive" class="btn-outline">Case History</button>
+        <button type="button" id="btn-end-menu" class="btn-outline">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL: CLUE INSPECTION
+       ===================================================================== -->
+  <div id="inspect-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box compact">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="inspect-eyebrow">Clue Found</div>
+          <h3 class="modal-title" id="inspect-title">Clue Name</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="inspect-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="inspect-body"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-gold" data-close="inspect-modal">Keep Clue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PUZZLE SOLVER
+       ===================================================================== -->
+  <div id="puzzle-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="puzzle-eyebrow">Puzzle</div>
+          <h3 class="modal-title" id="puzzle-title">Puzzle Title</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="puzzle-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="puzzle-body"></div>
+      <div class="modal-footer" id="puzzle-footer"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: DETECTIVE NOTEBOOK
+       ===================================================================== -->
+  <div id="notebook-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="notebook-eyebrow">Case File</div>
+          <h3 class="modal-title">Detective Notebook</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="notebook-modal" aria-label="Close">×</button>
+      </div>
+      <div class="tabs-bar" id="notebook-tabs">
+        <button type="button" class="tab-btn active" data-tab="story">Case Story</button>
+        <button type="button" class="tab-btn" data-tab="evidence">Clues</button>
+        <button type="button" class="tab-btn" data-tab="suspects">Suspects</button>
+        <button type="button" class="tab-btn" data-tab="timeline">Timeline</button>
+        <button type="button" class="tab-btn" data-tab="notes">My Notes</button>
+      </div>
+      <div class="modal-body" id="notebook-body"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-outline" data-close="notebook-modal">Close Notebook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: SUSPECTS & INTERROGATION
+       ===================================================================== -->
+  <div id="suspects-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="suspects-eyebrow">Case Suspects</div>
+          <h3 class="modal-title" id="suspects-title">Talk to Suspects</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="suspects-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="suspects-body"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-outline" data-close="suspects-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: FINAL ACCUSATION BOARD
+       ===================================================================== -->
+  <div id="accuse-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="accuse-eyebrow">Final Answer</div>
+          <h3 class="modal-title">Solve This Case</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="accuse-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="accuse-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" data-close="accuse-modal">Check More Clues</button>
+        <button type="button" class="btn-crimson" id="btn-submit-accuse">⚖ Submit Final Answer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: CASE HISTORY & ACHIEVEMENTS
+       ===================================================================== -->
+  <div id="archive-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Detective Career</div>
+          <h3 class="modal-title">Case History &amp; Badges</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="archive-modal" aria-label="Close">×</button>
+      </div>
+      <div class="tabs-bar" id="archive-tabs">
+        <button type="button" class="tab-btn active" data-archive-tab="history">Solved Cases</button>
+        <button type="button" class="tab-btn" data-archive-tab="badges">Achievements</button>
+      </div>
+      <div class="modal-body" id="archive-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="btn-reset-career" style="border-color:rgba(194,54,74,0.45);color:#ff99a8;font-size:0.74rem;padding:8px 14px;">Reset All Progress</button>
+        <button type="button" class="btn-gold" data-close="archive-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: HOW TO PLAY
+       ===================================================================== -->
+  <div id="instructions-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Simple Guide</div>
+          <h3 class="modal-title">How to Play</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="instructions-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.94rem;color:#e6decb;margin-bottom:12px;">
+          Every case is a brand-new mystery. When you solve one case, the next case unlocks right away with a new story, new suspects, and harder puzzles.
+        </p>
+        <div class="info-grid">
+          <div class="info-card">
+            <h4>1. Find Clues</h4>
+            <p>Tap glowing items inside each room. Use the <strong>Lens (H)</strong> button to light up every clue and puzzle lock.</p>
+          </div>
+          <div class="info-card">
+            <h4>2. Solve Puzzles</h4>
+            <p>Try riddles, secret codes, clocks, memory games, timelines, lie checks, and matching games. Free hints are included in Cases 1–5!</p>
+          </div>
+          <div class="info-card">
+            <h4>3. Talk to Suspects</h4>
+            <p>Open <strong>Suspects (S)</strong> to ask questions. Clues unlock special questions that expose who is lying.</p>
+          </div>
+          <div class="info-card">
+            <h4>4. Difficulty Levels</h4>
+            <p><strong>1–5:</strong> Very Easy • <strong>6–10:</strong> Easy • <strong>11–20:</strong> Medium • <strong>21–30:</strong> Hard • <strong>31–50:</strong> Very Hard • <strong>51+:</strong> Expert.</p>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;background:rgba(16,24,44,0.75);border-radius:8px;font-size:0.84rem;color:var(--gold-bright);">
+          Keys: <strong>N</strong> Notebook • <strong>S</strong> Suspects • <strong>H</strong> Lens • <strong>← / →</strong> Switch Rooms • <strong>Esc</strong> Close Window
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-gold" data-close="instructions-modal">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ABOUT
+       ===================================================================== -->
+  <div id="about-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box compact">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Game Info</div>
+          <h3 class="modal-title">About The Last Clue</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="about-modal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.94rem;color:#e6decb;line-height:1.65;margin-bottom:14px;">
+          <strong>THE LAST CLUE</strong> is an infinite browser mystery detective game. It builds brand-new cases with matching clues, suspects, puzzles, and verified answers — all saved automatically in your browser.
+        </p>
+        <div class="info-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="info-card">
+            <h4>10 Story Types</h4>
+            <p>Missing diamond, mansion murder, missing professor, stolen painting, hotel mystery, jewellery, lab, museum, disappearance &amp; secret will.</p>
+          </div>
+          <div class="info-card">
+            <h4>100% Offline</h4>
+            <p>Zero paid APIs. Built-in music, sound effects, vector art, and automatic localStorage saves.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-gold" data-close="about-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered by dependency) -->
+  <script src="js/audio.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/portraits.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

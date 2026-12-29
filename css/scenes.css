@@ -1,0 +1,593 @@
+/* ==========================================================================
+   THE LAST CLUE: Murder at Midnight
+   Game HUD, Explorable Room Stage, Interactive Hotspots & Inventory Dock
+   ========================================================================== */
+
+#game-screen {
+  background: #04070e;
+  justify-content: space-between;
+}
+
+/* ---------------- Top HUD Bar ---------------- */
+.hud-top {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.96) 0%, rgba(9, 15, 29, 0.9) 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  min-height: 60px;
+  flex-wrap: wrap;
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-room-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-level {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-main);
+  text-transform: uppercase;
+}
+
+.hud-room-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-ivory);
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 26, 46, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+}
+
+.hud-pill .pill-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hud-pill .pill-val {
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+}
+
+.seals-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seal-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8295, #a31f33);
+  border: 1px solid #ffd2d9;
+  box-shadow: 0 0 8px rgba(194, 54, 74, 0.6);
+  transition: all 0.3s ease;
+}
+
+.seal-dot.lost {
+  background: #1f2738;
+  border-color: #3f4b63;
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* ---------------- Center Room Viewport ---------------- */
+.stage-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px 16px;
+  background:
+    radial-gradient(circle at center, rgba(16, 25, 46, 0.45) 0%, #03050a 85%);
+}
+
+.room-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1320px;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(212, 175, 55, 0.08);
+  background: #070b14;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.room-stage.transitioning {
+  opacity: 0.15;
+  transform: scale(0.99);
+}
+
+.room-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.94) contrast(1.04);
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+.room-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(4, 7, 14, 0.68) 100%);
+  z-index: 2;
+}
+
+/* Magnifier hint mode highlight */
+.room-stage.inspect-mode .hotspot:not(.solved):not(.found) {
+  animation: pulseGold 1.4s infinite;
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.24);
+}
+
+/* ---------------- Room Top Floating Objective Strip ---------------- */
+.room-banner {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.objective-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(7, 11, 22, 0.84);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: #e8e0cf;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.objective-chip strong {
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+}
+
+.room-progress-badges {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.progress-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 11, 22, 0.84);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+  backdrop-filter: blur(8px);
+}
+
+.progress-chip.complete {
+  border-color: var(--accent-emerald);
+  color: #8af2ca;
+}
+
+/* ---------------- Interactive Hotspots ---------------- */
+.hotspots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, opacity 0.35s ease, box-shadow 0.22s ease;
+  z-index: 12;
+}
+
+.hotspot-clue {
+  width: clamp(46px, 5.2vw, 66px);
+  height: clamp(46px, 5.2vw, 66px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(10, 15, 29, 0.42) 65%, transparent 100%);
+  border: 1px solid rgba(245, 216, 140, 0.38);
+  padding: 6px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75));
+}
+
+.hotspot-clue::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff2c2;
+  box-shadow: 0 0 10px 3px rgba(245, 216, 140, 0.9);
+  animation: glint 2.8s ease-in-out infinite;
+}
+
+@keyframes glint {
+  0%, 72%, 100% { transform: scale(0.4); opacity: 0.25; }
+  84% { transform: scale(1.25); opacity: 1; }
+}
+
+.hotspot-clue .clue-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.hotspot-clue:hover {
+  transform: translate(-50%, -50%) scale(1.18);
+  border-color: var(--gold-bright);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.34) 0%, rgba(10, 15, 29, 0.62) 72%);
+  box-shadow: 0 0 24px rgba(245, 216, 140, 0.55);
+  z-index: 20;
+}
+
+.hotspot-clue:hover .clue-svg {
+  opacity: 1;
+}
+
+.hotspot-clue.found {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+.hotspot-puzzle {
+  width: clamp(50px, 5.4vw, 66px);
+  height: clamp(50px, 5.4vw, 66px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 26, 48, 0.88) 0%, rgba(9, 14, 26, 0.95) 100%);
+  border: 2px solid var(--gold-main);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.42), 0 8px 20px rgba(0, 0, 0, 0.7);
+  animation: pulseGold 2.8s infinite;
+  padding: 8px;
+}
+
+.hotspot-puzzle .puzzle-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hotspot-puzzle:hover {
+  transform: translate(-50%, -50%) scale(1.16);
+  border-color: #fff2c2;
+  z-index: 22;
+}
+
+.hotspot-puzzle.solved {
+  border-color: var(--accent-emerald);
+  background: radial-gradient(circle, rgba(19, 64, 51, 0.86) 0%, rgba(8, 28, 24, 0.92) 100%);
+  box-shadow: 0 0 14px rgba(56, 178, 136, 0.45);
+  animation: none;
+  opacity: 0.78;
+}
+
+.hotspot-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(6, 10, 20, 0.92);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7);
+}
+
+.hotspot:hover .hotspot-label,
+.room-stage.inspect-mode .hotspot-puzzle .hotspot-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hotspot-puzzle.solved .hotspot-label {
+  border-color: var(--accent-emerald);
+  color: #9bf0cf;
+}
+
+/* ---------------- Floating Room Navigation Arrows ---------------- */
+.room-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 16;
+  width: 42px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  color: var(--gold-bright);
+  font-size: 1.4rem;
+  backdrop-filter: blur(6px);
+  transition: all var(--transition-fast);
+}
+
+.room-nav-btn.prev {
+  left: 0;
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+}
+
+.room-nav-btn.next {
+  right: 0;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+}
+
+.room-nav-btn:hover:not(:disabled) {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: var(--gold-bright);
+  width: 48px;
+}
+
+.room-nav-btn:disabled {
+  opacity: 0.22;
+  cursor: not-allowed;
+}
+
+/* ---------------- Bottom Dock: Room Tabs + Inventory ---------------- */
+.hud-bottom {
+  position: relative;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 18px;
+  background: linear-gradient(0deg, rgba(5, 8, 16, 0.98) 0%, rgba(9, 15, 29, 0.92) 100%);
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+  min-height: 78px;
+}
+
+.rooms-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.room-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: all var(--transition-fast);
+}
+
+.room-tab .tab-num {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  color: var(--gold-main);
+  letter-spacing: 0.14em;
+}
+
+.room-tab:hover:not(.locked) {
+  border-color: var(--gold-main);
+  color: var(--text-ivory);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.room-tab.active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.24), rgba(18, 28, 52, 0.95));
+  color: var(--gold-bright);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.24);
+}
+
+.room-tab.locked {
+  opacity: 0.45;
+  cursor: pointer;
+}
+
+.room-tab .tab-lock {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 0.65rem;
+}
+
+.room-tab.room-done::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-size: 0.68rem;
+  color: var(--accent-emerald);
+}
+
+.inventory-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 8px;
+  background: rgba(5, 9, 18, 0.68);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: var(--radius-md);
+  min-height: 58px;
+}
+
+.inv-label {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold-main);
+  padding: 0 8px 0 4px;
+  border-right: 1px solid rgba(212, 175, 55, 0.22);
+  white-space: nowrap;
+}
+
+.inv-empty {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 0 10px;
+}
+
+.inv-slot {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: radial-gradient(circle, rgba(28, 39, 68, 0.9), rgba(10, 15, 28, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.inv-slot:hover {
+  transform: translateY(-3px) scale(1.06);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.42);
+}
+
+.inv-slot.is-key {
+  border-color: rgba(94, 212, 165, 0.6);
+}
+
+.inv-slot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dock-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-accuse {
+  padding: 11px 16px;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1060px) {
+  .hud-bottom {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .rooms-strip {
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .dock-cta {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 720px) {
+  .hud-top {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .hud-room-name {
+    font-size: 0.9rem;
+  }
+  .hud-pill {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+  .btn-icon span.btn-txt {
+    display: none;
+  }
+  .room-banner {
+    display: none;
+  }
+  .stage-wrapper {
+    padding: 6px;
+  }
+}
